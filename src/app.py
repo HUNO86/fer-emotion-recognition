@@ -33,7 +33,6 @@ COLORS = {
 }
 LOW_CONF_COLOR = (128, 128, 128)
 
-
 def load_config(path) -> dict:
     path = Path(path)
     if not path.is_absolute():
@@ -44,14 +43,11 @@ def load_config(path) -> dict:
     with open(path, encoding="utf-8") as f:
         return yaml.safe_load(f) or {}
 
-
 def rpath(p) -> Path:
     p = Path(p)
     return p if p.is_absolute() else ROOT / p
 
-
 _IP_RE = re.compile(r"^(\d{1,3}(?:\.\d{1,3}){3})(?::(\d{1,5}))?(/.*)?$")
-
 
 def normalize_stream(s: str) -> str | None:
     m = _IP_RE.match(s)
@@ -59,7 +55,6 @@ def normalize_stream(s: str) -> str | None:
         return None
     ip, port, path = m.group(1), m.group(2) or "8080", m.group(3) or "/video"
     return f"http://{ip}:{port}{path}"
-
 
 def classify_source(src: str):
     s = str(src).strip().strip('"').strip("'")
@@ -79,11 +74,9 @@ def classify_source(src: str):
         raise FileNotFoundError(f"Không tìm thấy file nguồn: {s}")
     return ("image" if p.suffix.lower() in IMAGE_EXTS else "video"), str(p)
 
-
 def imread_any(path) -> np.ndarray | None:
     buf = np.fromfile(str(path), dtype=np.uint8)
     return cv2.imdecode(buf, cv2.IMREAD_COLOR) if buf.size else None
-
 
 class CameraStream:
 
@@ -145,7 +138,6 @@ class CameraStream:
         if self.cap is not None:
             self.cap.release()
 
-
 def iou(a, b) -> float:
     ax, ay, aw, ah = a
     bx, by, bw, bh = b
@@ -154,7 +146,6 @@ def iou(a, b) -> float:
     inter = iw * ih
     return inter / float(aw * ah + bw * bh - inter + 1e-6)
 
-
 class Track:
     _next_id = 0
 
@@ -162,7 +153,6 @@ class Track:
         self.id = Track._next_id
         Track._next_id += 1
         self.face, self.probs, self.missed = face, None, 0
-
 
 class FaceTracker:
 
@@ -194,7 +184,6 @@ class FaceTracker:
     def reset(self):
         self.tracks = []
 
-
 def put_label(img, text, org, color, scale=0.6, thick=2, text_color=(0, 0, 0)):
     (tw, th), base = cv2.getTextSize(text, cv2.FONT_HERSHEY_SIMPLEX, scale, thick)
     x, y = org
@@ -202,14 +191,12 @@ def put_label(img, text, org, color, scale=0.6, thick=2, text_color=(0, 0, 0)):
     cv2.rectangle(img, (x, y - th - base - 4), (x + tw + 6, y), color, -1)
     cv2.putText(img, text, (x + 3, y - base - 2), cv2.FONT_HERSHEY_SIMPLEX, scale, text_color, thick, cv2.LINE_AA)
 
-
 def draw_banner(img, text, color=(0, 0, 200)):
     h, w = img.shape[:2]
     cv2.rectangle(img, (0, h // 2 - 30), (w, h // 2 + 30), color, -1)
     (tw, _), _ = cv2.getTextSize(text, cv2.FONT_HERSHEY_SIMPLEX, 0.8, 2)
     cv2.putText(img, text, (max(5, (w - tw) // 2), h // 2 + 9), cv2.FONT_HERSHEY_SIMPLEX, 0.8,
                 (255, 255, 255), 2, cv2.LINE_AA)
-
 
 class EmotionPipeline:
     def __init__(self, detector: FaceDetector, predictor: EmotionPredictor, conf_threshold=0.4,
@@ -249,7 +236,6 @@ class EmotionPipeline:
         cv2.rectangle(img, (x, y), (x + w, y + h), color, 2)
         put_label(img, f"{label}{'?' if low else ''} {conf:.2f}", (x, y - 2), color)
 
-
 def draw_hud(img, fps, model_name, backend, det_kind, n_faces, show_crops, crops):
     put_label(img, f"FPS: {fps:5.1f} | faces: {n_faces}", (8, 30), (30, 30, 30), 0.65, 2, (0, 255, 0))
     put_label(img, f"{model_name} ({backend}) | {det_kind}", (8, 58), (30, 30, 30), 0.5, 1, (255, 255, 255))
@@ -260,12 +246,10 @@ def draw_hud(img, fps, model_name, backend, det_kind, n_faces, show_crops, crops
             if y0 + 96 <= img.shape[0] and 104 <= img.shape[1]:
                 img[y0:y0 + 96, 8:104] = cv2.cvtColor(big, cv2.COLOR_GRAY2BGR)
 
-
 def fit(img, max_w, max_h):
     h, w = img.shape[:2]
     s = min(1.0, max_w / w, max_h / h)
     return img if s == 1.0 else cv2.resize(img, (int(w * s), int(h * s)), interpolation=cv2.INTER_AREA)
-
 
 class Display:
     def __init__(self, title, enabled=True, max_width=1280, max_height=900):
@@ -298,7 +282,6 @@ class Display:
         except cv2.error:
             return True
 
-
 def save_image(img, path) -> Path:
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -306,7 +289,6 @@ def save_image(img, path) -> Path:
     if ok:
         buf.tofile(str(path))
     return path
-
 
 def run_image(path, pipe, disp, args):
     frame = imread_any(path)
@@ -332,7 +314,6 @@ def run_image(path, pipe, disp, args):
             if disp.show(out, 50) != 255:
                 break
     return 0
-
 
 def run_video(src, kind, pipe, disp, args, cam_cfg):
     stream = None
@@ -442,7 +423,6 @@ def run_video(src, kind, pipe, disp, args, cam_cfg):
               f"(không tính thời gian chờ kết nối / mất kết nối)")
     return 0
 
-
 def parse_args(argv=None):
     ap = argparse.ArgumentParser(description="Nhận diện cảm xúc khuôn mặt realtime")
     ap.add_argument("--source", default=None,
@@ -459,7 +439,6 @@ def parse_args(argv=None):
     ap.add_argument("--no-display", action="store_true", help="Không mở cửa sổ (chạy nền / test)")
     ap.add_argument("--max-frames", type=int, default=0, help="Dừng sau N khung hình (để test)")
     return ap.parse_args(argv)
-
 
 def main(argv=None) -> int:
     args = parse_args(argv)
@@ -515,7 +494,6 @@ def main(argv=None) -> int:
     finally:
         if disp.enabled:
             cv2.destroyAllWindows()
-
 
 if __name__ == "__main__":
     sys.exit(main())

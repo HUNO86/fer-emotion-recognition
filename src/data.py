@@ -10,11 +10,9 @@ CLASSES = ["Angry", "Disgust", "Fear", "Happy", "Sad", "Surprise", "Neutral"]
 _NAME_TO_IDX = {c.lower(): i for i, c in enumerate(CLASSES)}
 _IMG_EXTS = {".png", ".jpg", ".jpeg", ".bmp", ".webp"}
 
-
 def imread_gray(path) -> np.ndarray | None:
     buf = np.fromfile(str(path), dtype=np.uint8)
     return cv2.imdecode(buf, cv2.IMREAD_GRAYSCALE) if buf.size else None
-
 
 def _load_csv(path: Path):
     import pandas as pd
@@ -24,7 +22,6 @@ def _load_csv(path: Path):
     y = df["emotion"].to_numpy(np.int64)
     usage = df["Usage"].astype(str).to_numpy() if "Usage" in df.columns else None
     return X, y, usage
-
 
 def _load_folder(root: Path):
     Xs, ys = [], []
@@ -45,10 +42,8 @@ def _load_folder(root: Path):
             ys.append(idx)
     return np.stack(Xs), np.asarray(ys, dtype=np.int64)
 
-
 def _split(X, y, ratio, seed):
     return train_test_split(X, y, test_size=ratio, stratify=y, random_state=seed)
-
 
 def load_fer(path, val_ratio: float = 0.1, seed: int = 42, drop_blank: bool = True,
              use_cache: bool = True) -> dict:
@@ -97,7 +92,6 @@ def load_fer(path, val_ratio: float = 0.1, seed: int = 42, drop_blank: bool = Tr
                             **{f"y_{s}": v[1] for s, v in out.items()})
     _describe(out, src)
     return out
-
 
 def _describe(out: dict, src: str) -> None:
     print(f"[data] Nguồn: {src}")

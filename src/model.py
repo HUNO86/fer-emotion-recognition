@@ -15,7 +15,6 @@ IMAGENET_MEAN = (0.485, 0.456, 0.406)
 IMAGENET_STD = (0.229, 0.224, 0.225)
 BASE_SIZE = 48
 
-
 class InputAdapter(nn.Module):
 
     def __init__(self, size: int, channels: int, mean, std):
@@ -31,14 +30,12 @@ class InputAdapter(nn.Module):
             x = x.repeat(1, 3, 1, 1)
         return (x - self.mean) / self.std
 
-
 def conv_bn_relu(cin: int, cout: int) -> nn.Sequential:
     return nn.Sequential(
         nn.Conv2d(cin, cout, kernel_size=3, padding=1, bias=False),
         nn.BatchNorm2d(cout),
         nn.ReLU(inplace=True),
     )
-
 
 class EmotionCNN(nn.Module):
 
@@ -63,7 +60,6 @@ class EmotionCNN(nn.Module):
     def forward(self, x):
         return self.head(self.features(x))
 
-
 def build_backbone(arch: str, num_classes: int, pretrained: bool, head_dropout: float):
     from torchvision import models
 
@@ -84,7 +80,6 @@ def build_backbone(arch: str, num_classes: int, pretrained: bool, head_dropout: 
     else:
         raise ValueError(f"Kiến trúc chưa hỗ trợ: {arch}")
     return net, head
-
 
 class EmotionModel(nn.Module):
     def __init__(self, kind: str, arch: str, input_size: int, channels: int, mean, std,
@@ -111,7 +106,6 @@ class EmotionModel(nn.Module):
         head_ids = {id(p) for p in self.head_parameters()}
         return [p for p in self.parameters() if id(p) not in head_ids]
 
-
 def build_model(kind: str = "cnn", **kw) -> EmotionModel:
     if kind == "cnn":
         cfg = dict(arch="custom_cnn", input_size=48, channels=1,
@@ -124,10 +118,8 @@ def build_model(kind: str = "cnn", **kw) -> EmotionModel:
     cfg.update(kw)
     return EmotionModel(kind=kind, **cfg)
 
-
 def count_params(model: nn.Module) -> int:
     return sum(p.numel() for p in model.parameters())
-
 
 def save_checkpoint(model: EmotionModel, path, extra: dict | None = None) -> None:
     path = Path(path)
@@ -139,7 +131,6 @@ def save_checkpoint(model: EmotionModel, path, extra: dict | None = None) -> Non
     torch.save({"meta": model.meta, "state_dict": state}, path)
     path.with_suffix(".json").write_text(json.dumps(meta, indent=2, ensure_ascii=False), encoding="utf-8")
 
-
 def load_model(path, device="cpu") -> EmotionModel:
     ckpt = torch.load(Path(path), map_location=device, weights_only=True)
     m = dict(ckpt["meta"])
@@ -149,7 +140,6 @@ def load_model(path, device="cpu") -> EmotionModel:
                          head_dropout=m.get("head_dropout", 0.5))
     model.load_state_dict(ckpt["state_dict"])
     return model.to(device).eval()
-
 
 def export_onnx(model: EmotionModel, path, opset: int = 17) -> Path:
     path = Path(path)

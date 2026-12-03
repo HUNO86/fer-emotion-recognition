@@ -15,7 +15,6 @@ from sklearn.metrics import f1_score
 
 from model import save_checkpoint
 
-
 @dataclass
 class AugConfig:
     hflip: float = 0.5
@@ -26,7 +25,6 @@ class AugConfig:
     contrast: float = 0.20
     erase_p: float = 0.25
     erase_area: tuple = (0.02, 0.12)
-
 
 @dataclass
 class TrainConfig:
@@ -44,18 +42,15 @@ class TrainConfig:
     seed: int = 42
     aug: AugConfig = field(default_factory=AugConfig)
 
-
 def set_seed(seed: int = 42) -> None:
     random.seed(seed); np.random.seed(seed); torch.manual_seed(seed)
     torch.cuda.manual_seed_all(seed)
     torch.backends.cudnn.benchmark = True
 
-
 def class_weights(y: np.ndarray, power: float = 0.5, num_classes: int = 7) -> np.ndarray:
     counts = np.bincount(y, minlength=num_classes).astype(np.float64)
     w = (counts.sum() / np.maximum(counts, 1)) ** power
     return w * counts.sum() / (w * counts).sum()
-
 
 def gpu_augment(x: torch.Tensor, a: AugConfig) -> torch.Tensor:
     B, _, H, W = x.shape
@@ -97,7 +92,6 @@ def gpu_augment(x: torch.Tensor, a: AugConfig) -> torch.Tensor:
         x = torch.where(mask, torch.rand_like(x), x)
     return x
 
-
 @torch.inference_mode()
 def predict_logits(model: nn.Module, X: np.ndarray | torch.Tensor, device, batch: int = 1024) -> torch.Tensor:
     model.eval()
@@ -110,21 +104,17 @@ def predict_logits(model: nn.Module, X: np.ndarray | torch.Tensor, device, batch
         outs.append(model(xb).float().cpu())
     return torch.cat(outs)
 
-
 def evaluate(model: nn.Module, X: np.ndarray, device, batch: int = 1024) -> np.ndarray:
     return predict_logits(model, X, device, batch).softmax(1).numpy()
-
 
 def _param_groups(params, lr: float, wd: float):
     params = [p for p in params if p.requires_grad]
     return [{"params": [p for p in params if p.ndim > 1], "lr": lr, "weight_decay": wd},
             {"params": [p for p in params if p.ndim <= 1], "lr": lr, "weight_decay": 0.0}]
 
-
 def _set_backbone_trainable(model, flag: bool) -> None:
     for p in model.backbone_parameters():
         p.requires_grad_(flag)
-
 
 def fit(model, data: dict, cfg: TrainConfig, device, ckpt_path, verbose: bool = True) -> dict:
     set_seed(cfg.seed)

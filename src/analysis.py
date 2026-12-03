@@ -10,12 +10,10 @@ from sklearn.metrics import accuracy_score, classification_report, confusion_mat
 from data import CLASSES
 from train import gpu_augment
 
-
 def _save(fig, save):
     if save:
         Path(save).parent.mkdir(parents=True, exist_ok=True)
         fig.savefig(save, dpi=150, bbox_inches="tight")
-
 
 def plot_class_distribution(data: dict, save=None):
     fig, ax = plt.subplots(figsize=(10, 4))
@@ -36,7 +34,6 @@ def plot_class_distribution(data: dict, save=None):
     print(f"Tỉ lệ mất cân bằng lớn nhất / nhỏ nhất: {c.max() / c.min():.1f} lần "
           f"({CLASSES[c.argmax()]} / {CLASSES[c.argmin()]})")
 
-
 def show_augmentations(X: np.ndarray, aug, device, n_img=6, n_aug=5, save=None, seed=0):
     torch.manual_seed(seed)
     x = torch.from_numpy(X[:n_img]).float().div(255).unsqueeze(1).to(device)
@@ -52,7 +49,6 @@ def show_augmentations(X: np.ndarray, aug, device, n_img=6, n_aug=5, save=None, 
     plt.tight_layout()
     _save(fig, save)
     plt.show()
-
 
 def plot_history(hist: dict, title: str, save=None):
     ep = np.arange(1, len(hist["train_loss"]) + 1)
@@ -74,7 +70,6 @@ def plot_history(hist: dict, title: str, save=None):
     _save(fig, save)
     plt.show()
 
-
 def summarize(y: np.ndarray, probs: np.ndarray, name: str) -> dict:
     pred = probs.argmax(1)
     acc, f1 = accuracy_score(y, pred), f1_score(y, pred, average="macro")
@@ -84,7 +79,6 @@ def summarize(y: np.ndarray, probs: np.ndarray, name: str) -> dict:
     print(classification_report(y, pred, labels=range(7), target_names=CLASSES, digits=3, zero_division=0))
     return dict(name=name, accuracy=float(acc), macro_f1=float(f1),
                 per_class_f1={c: float(v) for c, v in zip(CLASSES, per_class)})
-
 
 def plot_confusion(y: np.ndarray, pred: np.ndarray, title: str, save=None):
     cm = confusion_matrix(y, pred, labels=range(7))
@@ -113,7 +107,6 @@ def plot_confusion(y: np.ndarray, pred: np.ndarray, title: str, save=None):
     for i, j in top:
         print(f"  {CLASSES[i]:8s} -> {CLASSES[j]:8s}: {off[i, j]:.1%} ({cm[i, j]} ảnh)")
 
-
 def show_misclassified(X, y, probs, n=16, mode="confident", save=None, seed=0):
     pred, conf = probs.argmax(1), probs.max(1)
     wrong = np.where(pred != y)[0]
@@ -134,7 +127,6 @@ def show_misclassified(X, y, probs, n=16, mode="confident", save=None, seed=0):
     _save(fig, save)
     plt.show()
     return idx
-
 
 def plot_per_class_f1(results: list[dict], save=None):
     fig, ax = plt.subplots(figsize=(10, 4))

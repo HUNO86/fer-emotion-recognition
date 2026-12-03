@@ -6,13 +6,11 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-
 @dataclass
 class Face:
     box: tuple
     score: float
     landmarks: np.ndarray | None = None
-
 
 class FaceDetector:
     def __init__(self, kind: str = "yunet", yunet_path=None, score_threshold: float = 0.7,

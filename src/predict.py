@@ -15,10 +15,8 @@ if str(SRC) not in sys.path:
 
 BASE = 48
 
-
 FER_EYE_DIST = 0.43
 FER_EYE_Y = 0.38
-
 
 def crop_face(gray: np.ndarray, box, landmarks=None, margin: float = 0.12,
               align: bool = True, out_size: int = BASE) -> np.ndarray:
@@ -40,12 +38,10 @@ def crop_face(gray: np.ndarray, box, landmarks=None, margin: float = 0.12,
     M = np.float32([[1, 0, side / 2 - cx], [0, 1, side / 2 - cy]])
     return _warp_square(gray, M, side, out_size)
 
-
 def _warp_square(gray, M, side, out_size):
     s = max(int(round(side)), 1)
     face = cv2.warpAffine(gray, M, (s, s), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
     return cv2.resize(face, (out_size, out_size), interpolation=cv2.INTER_AREA)
-
 
 def to_face48(img: np.ndarray) -> np.ndarray:
     if img.ndim == 3:
@@ -55,12 +51,10 @@ def to_face48(img: np.ndarray) -> np.ndarray:
         img = cv2.resize(img, (BASE, BASE), interpolation=interp)
     return img
 
-
 def _softmax(z: np.ndarray) -> np.ndarray:
     z = z - z.max(axis=1, keepdims=True)
     e = np.exp(z)
     return e / e.sum(axis=1, keepdims=True)
-
 
 class EmotionPredictor:
 
@@ -113,7 +107,6 @@ class EmotionPredictor:
         k = int(probs.argmax())
         return self.classes[k], float(probs[k]), probs
 
-
 def main():
     ap = argparse.ArgumentParser(description="Dự đoán cảm xúc cho 1 ảnh khuôn mặt đã crop")
     ap.add_argument("image")
@@ -129,7 +122,6 @@ def main():
     print(f"{label} ({conf:.3f})")
     for c, p in sorted(zip(pred.classes, probs), key=lambda t: -t[1]):
         print(f"  {c:9s} {p:.3f}")
-
 
 if __name__ == "__main__":
     main()
